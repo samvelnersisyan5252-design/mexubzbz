@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Մեղվափեթակի Գաղտնիքները</title>
+<style>
+  :root {
+    --ray-1: #ffd12e;
+    --ray-2: #e88b00;
+    --twist: 0deg;
+    --spin-speed: 45s;
+    --bee-primary: #ffca18;
+    --bee-stripe: #1d1912;
+    --bee-wing: rgba(235, 248, 255, 0.85);
+    --panel-bg: rgba(20, 16, 12, 0.88);
+    --panel-border: #f5b727;
+    --text-main: #fff9e6;
+    --text-muted: #d7c79c;
+    --accent-green: #42c966;
+    --accent-red: #ff4d4d;
+    --accent-blue: #3ca9ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-main);
+    background: #1c1408;
+    position: relative;
+  }
+
+  /* Full-viewport two-color radiating/fanning spiral-ray background */
+  .spiral-bg-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .spiral-rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(220vmax, 2200px);
+    height: max(220vmax, 2200px);
+    transform: translate(-50%, -50%) rotate(var(--twist));
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      var(--ray-1) 0deg 15deg,
+      var(--ray-2) 15deg 30deg
+    );
+    animation: spiralSpin var(--spin-speed) linear infinite;
+    opacity: 0.94;
+  }
+
+  .spiral-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.06) 15%, rgba(0, 0, 0, 0.48) 100%);
+  }
+
+  @keyframes spiralSpin {
+    from {
+      transform: translate(-50%, -50%) rotate(var(--twist));
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(calc(var(--twist) + 360deg));
+    }
+  }
+
+  /* Main App Container */
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100dvh;
+    padding: clamp(10px, 2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.8vw, 20px);
+  }
+
+  /* Tactile Pixel-Beveled Buttons & Controls */
+  .px-btn {
+    appearance: none;
+    border: 3px solid #120e09;
+    box-shadow:
+      inset 3px 3px 0 rgba(255, 255, 255, 0.35),
+      inset -3px -3px 0 rgba(0, 0, 0, 0.45),
+      0 4px 0 #120e09;
+    background: linear-gradient(180deg, #ffcf33 0%, #e59400 100%);
+    color: #161109;
+    font-weight: 800;
+    font-size: clamp(0.85rem, 1.15vw, 1rem);
+    padding: clamp(8px, 1vw, 12px) clamp(14px, 1.6vw, 20px);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.15s ease;
+    text-align: center;
+    user-select: none;
+  }
+
+  .px-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .px-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow:
+      inset 2px 2px 0 rgba(0, 0, 0, 0.35),
+      0 1px 0 #120e09;
+  }
+
+  .px-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .px-btn-green {
+    background: linear-gradient(180deg, #5ce07e 0%, #249e47 100%);
+    color: #0b1f10;
+  }
+
+  .px-btn-blue {
+    background: linear-gradient(180deg, #63beff 0%, #1d78c9 100%);
+    color: #091826;
+  }
+
+  .px-btn-red {
+    background: linear-gradient(180deg, #ff7070 0%, #c92a2a 100%);
+    color: #fff;
+  }
+
+  .px-btn-dark {
+    background: linear-gradient(180deg, #3b3328 0%, #211c16 100%);
+    color: var(--text-main);
+  }
+
+  .px-panel {
+    background: var(--panel-bg);
+    border: 3px solid #120e09;
+    outline: 2px solid var(--panel-border);
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.08),
+      0 8px 24px rgba(0, 0, 0, 0.55);
+    border-radius: 6px;
+    padding: clamp(12px, 1.8vw, 22px);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Top Background Customizer Bar (visible immediately at start) */
+  .bg-customizer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: clamp(10px, 1.3vw, 14px) clamp(14px, 2vw, 22px);
+  }
+
+  .bg-controls-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .bg-control-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(0.8rem, 1vw, 0.92rem);
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .bg-control-item input[type="color"] {
+    width: 34px;
+    height: 30px;
+    border: 2px solid #120e09;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .bg-control-item input[type="range"] {
+    width: clamp(75px, 10vw, 120px);
+    accent-color: #ffca18;
+    cursor: pointer;
+  }
+
+  .preset-dot-btn {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #120e09;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #120e09;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  .preset-dot-btn:hover {
+    transform: scale(1.1);
+  }
+
+  /* Header Bar */
+  .top-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-title {
+    font-size: clamp(1.25rem, 2.5vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-shadow: 0 3px 0 #120e09, 0 0 18px rgba(255, 202, 24, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stat-badge {
+    background: rgba(18, 14, 9, 0.85);
+    border: 2px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 7px 12px;
+    font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .player-select {
+    background: #231c14;
+    color: var(--text-main);
+    border: 3px solid #120e09;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12), 0 3px 0 #120e09;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: clamp(0.85rem, 1.05vw, 0.98rem);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Launcher Hub Grid */
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: clamp(14px, 2vw, 22px);
+    align-items: start;
+  }
+
+  .section-heading {
+    font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #ffdf5d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .muted-note {
+    font-size: clamp(0.8rem, 0.98vw, 0.92rem);
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* Bee Preview Stage */
+  .bee-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 210px;
+    background: radial-gradient(circle at center, rgba(255, 202, 24, 0.18), rgba(0, 0, 0, 0.45));
+    border: 2px solid rgba(245, 183, 39, 0.45);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .bee-svg {
+    width: clamp(120px, 18vw, 175px);
+    height: auto;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+    animation: beeHover 2.4s ease-in-out infinite;
+  }
+
+  @keyframes beeHover {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .custom-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .custom-label {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .option-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .chip-btn {
+    border: 2px solid #120e09;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #120e09;
+    background: #2b2319;
+    color: var(--text-main);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+
+  .chip-btn.active {
+    background: #ffca18;
+    color: #161109;
+  }
+
+  .color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch-btn {
+    width: 26px;
+    height: 26px;
+    border: 3px solid #120e09;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* Phase Cards */
+  .phase-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phase-card {
+    background: rgba(15, 12, 8, 0.72);
+    border: 2px solid rgba(245, 183, 39, 0.35);
+    border-radius: 5px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .phase-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 800;
+  }
+
+  /* Shop Items */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .shop-card {
+    background: rgba(15, 12, 8, 0.76);
+    border: 2px solid rgba(245, 183, 39, 0.35);
+    border-radius: 5px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .shop-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .shop-price {
+    color: #ffd12e;
+    font-weight: 900;
+    font-size: 0.88rem;
+  }
+
+  /* Rage Meter */
+  .rage-bar-outer {
+    width: 100%;
+    height: 18px;
+    background: #140f0a;
+    border: 2px solid #120e09;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .rage-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9900, #ff2e2e);
+    transition: width 0.25s ease;
+  }
+
+  /* Quiz Arena */
+  .quiz-wrap {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .quiz-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .question-text {
+    font-size: clamp(1.05rem, 1.75vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.45;
+    margin: 10px 0 16px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: 14px 16px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .option-btn.correct {
+    background: linear-gradient(180deg, #5ce07e 0%, #249e47 100%);
+    color: #091d0e;
+  }
+
+  .option-btn.wrong {
+    background: linear-gradient(180deg, #ff7070 0%, #c92a2a 100%);
+    color: #fff;
+  }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 5px;
+    border: 2px solid #120e09;
+    background: rgba(14, 11, 8, 0.85);
+    line-height: 1.5;
+    font-size: clamp(0.88rem, 1.1vw, 1rem);
+  }
+
+  .hint-box {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    border: 2px dashed #ffca18;
+    background: rgba(255, 202, 24, 0.14);
+    color: #ffe885;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  /* Screen Crack Overlay */
+  .crack-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(45, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+  }
+
+  .crack-overlay.hidden {
+    display: none;
+  }
+
+  .crack-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .crack-modal {
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .toast-banner {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 60;
+    background: #17120c;
+    color: #ffe26a;
+    border: 3px solid #120e09;
+    outline: 2px solid #ffca18;
+    border-radius: 5px;
+    padding: 10px 16px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+  <div class="spiral-bg-wrap" aria-hidden="true">
+    <div class="spiral-rays"></div>
+    <div class="spiral-vignette"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Immediate Full-Width Two-Color Spiral Background Customizer -->
+    <section class="px-panel bg-customizer-bar" aria-label="Ֆոնի գույների և պարույրի կարգավորում">
+      <div class="bg-controls-group">
+        <span style="font-weight:900; color:#ffdf5d;">🌀 Երկգույն ֆոն.</span>
+        <label class="bg-control-item">
+          Գույն 1
+          <input type="color" id="bgColor1Input" value="#ffd12e" />
+        </label>
+        <label class="bg-control-item">
+          Գույն 2
+          <input type="color" id="bgColor2Input" value="#e88b00" />
+        </label>
+        <div class="bg-control-item" title="Պատրաստի երկգույն համադրություններ">
+          <button type="button" class="preset-dot-btn" data-c1="#ffd12e" data-c2="#e88b00" style="background:linear-gradient(135deg,#ffd12e 50%,#e88b00 50%);"></button>
+          <button type="button" class="preset-dot-btn" data-c1="#38d9a9" data-c2="#1864ab" style="background:linear-gradient(135deg,#38d9a9 50%,#1864ab 50%);"></button>
+          <button type="button" class="preset-dot-btn" data-c1="#ff6b6b" data-c2="#5f3dc4" style="background:linear-gradient(135deg,#ff6b6b 50%,#5f3dc4 50%);"></button>
+          <button type="button" class="preset-dot-btn" data-c1="#f783ac" data-c2="#2b2d42" style="background:linear-gradient(135deg,#f783ac 50%,#2b2d42 50%);"></button>
+          <button type="button" class="preset-dot-btn" data-c1="#a9e34b" data-c2="#2b8a3e" style="background:linear-gradient(135deg,#a9e34b 50%,#2b8a3e 50%);"></button>
+        </div>
+      </div>
+
+      <div class="bg-controls-group">
+        <label class="bg-control-item">
+          Թեքություն
+          <input type="range" id="bgTwistRange" min="0" max="180" value="0" />
+        </label>
+        <label class="bg-control-item">
+          Պտույտ
+          <input type="range" id="bgSpeedRange" min="0" max="100" value="45" />
+        </label>
+        <button type="button" class="px-btn px-btn-dark" id="btnResetBg" style="padding:6px 12px; font-size:0.82rem;">Վերականգնել ֆոնը</button>
+      </div>
+    </section>
+
+    <!-- Main App Root -->
+    <div id="app-root"></div>
+  </div>
+
+  <!-- Rage Screen-Crack Overlay -->
+  <div id="crack-overlay" class="crack-overlay hidden" role="dialog" aria-modal="true" aria-label="Բզզիկի ցասումը">
+    <svg class="crack-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+      <g stroke="#fff3b0" stroke-width="3" fill="none" opacity="0.9">
+        <polyline points="600,400 470,290 310,235 140,120" />
+        <polyline points="600,400 740,275 910,190 1120,90" />
+        <polyline points="600,400 440,510 260,610 95,740" />
+        <polyline points="600,400 760,520 940,635 1130,760" />
+        <polyline points="600,400 590,195 540,60" />
+        <polyline points="600,400 635,610 695,770" />
+        <polyline points="470,290 380,360 220,390" />
+        <polyline points="740,275 845,355 1040,410" />
+      </g>
+    </svg>
+    <div class="px-panel crack-modal">
+      <h2 style="font-size:1.7rem; color:#ff6b6b; margin-bottom:10px;">💥 ԲԶԶԻԿԸ ՊԱՅԹԵՑ ՑԱՍՈՒՄԻՑ։</h2>
+      <p class="muted-note" style="color:#ffe5e5; margin-bottom:16px;">
+        Ցասման սանդղակը լցվեց մինչև 100%, և էկրանը ճաքեց։ Կարող ես սառեցնել Բզզիկին և շարունակել խաղը կամ վերադառնալ մենյու։
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button type="button" class="px-btn px-btn-blue" id="btnCoolRage">❄️ Հանգստացնել Բզզիկին</button>
+        <button type="button" class="px-btn" id="btnCrackToHub">🏠 Գլխավոր մենյու</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-banner"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "meghvapetak_gaxtniqq_v1";
+
+  const DEFAULT_PROFILES = [
+    {
+      id: "samvel",
+      name: "Սամվել (Vex)",
+      points: 180,
+      solvedIds: [],
+      ownedItems: [],
+      equipped: { hat: "none", accessory: "none" },
+      bee: { color: "#ffca18", shape: "classic", type: "worker" }
+    },
+    {
+      id: "zhiro",
+      name: "Ժիրո",
+      points: 120,
+      solvedIds: [],
+      ownedItems: [],
+      equipped: { hat: "none", accessory: "none" },
+      bee: { color: "#ff922b", shape: "chubby", type: "scout" }
+    },
+    {
+      id: "lilit",
+      name: "Լիլիթ",
+      points: 220,
+      solvedIds: [],
+      ownedItems: ["glasses"],
+      equipped: { hat: "none", accessory: "glasses" },
+      bee: { color: "#ffd43b", shape: "sleek", type: "royal" }
+    }
+  ];
+
+  const SHOP_ITEMS = [
+    {
+      id: "hint_pack",
+      name: "🔍 Խելացի հուշում (1 հարցի համար)",
+      desc: "Բացում է ընթացիկ հարցի գիտական կամ մաթեմատիկական հուշումը։",
+      price: 150,
+      consumable: true
+    },
+    {
+      id: "double_pts",
+      name: "⚡ Կրկնակի միավոր (հաջորդ ճիշտը)",
+      desc: "Հաջորդ ճիշտ պատասխանի միավորները բազմապատկում է x2։",
+      price: 140,
+      consumable: true
+    },
+    {
+      id: "shield_rage",
+      name: "🛡️ Ցասման վահան (-35% Բզզիկ)",
+      desc: "Անմիջապես նվազեցնում է Բզզիկի ցասման սանդղակը 35%-ով։",
+      price: 110,
+      consumable: true
+    },
+    {
+      id: "crown",
+      name: "👑 Ոսկե թագ (կոսմետիկա)",
+      desc: "Հագցնում է թագ քո մեղվի գլխին։",
+      price: 160,
+      cosmeticSlot: "hat",
+      cosmeticValue: "crown"
+    },
+    {
+      id: "glasses",
+      name: "🕶️ Գիտնականի ակնոց (կոսմետիկա)",
+      desc: "Ավելացնում է ոճային ակնոց մեղվի աչքերին։",
+      price: 120,
+      cosmeticSlot: "accessory",
+      cosmeticValue: "glasses"
+    }
+  ];
+
+  // 25 Questions: Phase 1 (1..10, 10 pts), Phase 2 (11..18, 20 pts), Phase 3 (19..25, 40 pts)
+  const QUESTIONS = [
+    // PHASE 1: Bee Biology Theory (10 pts each)
+    {
+      id: 1,
+      phase: 1,
+      points: 10,
+      q: "Ի՞նչ գործառույթ ունեն մեղվի բարդ (ֆասետային) աչքերը և երեք պարզ աչքերը (օցելիները)։",
+      options: [
+        "Բարդ աչքերը ընկալում են շարժումն ու գույները (ներառյալ ուլտրամանուշակագույնը), իսկ օցելիները՝ լույսի ինտենսիվությունը և հորիզոնը",
+        "Բարդ աչքերը միայն գիշերային տեսողության համար են, իսկ օցելիները՝ հոտառության",
+        "Մեղուն ընդհանրապես չի տարբերում գույները և տեսնում է միայն սև-սպիտակ",
+        "Օցելիները ծառայում են ձայնային ալիքներ որսալու համար"
+      ],
+      correct: 0,
+      hint: "Մեղվի աչքերը տեսնում են նաև UV սպեկտրը, իսկ 3 փոքր օցելիները օգնում են կողմնորոշվել լույսի նկատմամբ։",
+      explain: "Մեղվի բարդ աչքերը կազմված են հազարավոր օմատիդիումներից, որոնք որսում են արագ շարժումն ու գույները (ներառյալ UV-ն), իսկ գագաթի երեք օցելիները արագ արձագանքում են լույսի փոփոխություններին՝ կայունացնելով թռիչքի դիրքը։"
+    },
+    {
+      id: 2,
+      phase: 1,
+      points: 10,
+      q: "Ինչպե՞ս են ուլտրամանուշակագույն (UV) ճառագայթները օգնում մեղվին ծաղիկներ գտնելիս։",
+      options: [
+        "Ծաղկաթերթիկների վրա ստեղծում են «նեկտարի ուղեցույցներ» (nectar guides), որոնք մարդու աչքին անտեսանելի են",
+        "Ստիպում են ծաղիկներին փակվել օրվա ընթացքում",
+        "Փոխարինում են մեղվի բեղիկների հոտառությունը միայն ձմռանը",
+        "Ոչնչացնում են ծաղկափոշին՝ թողնելով միայն նեկտարը"
+      ],
+      correct: 0,
+      hint: "UV լույսի տակ ծաղկի կենտրոնը հաճախ ավելի մուգ կամ նախշավոր է երևում՝ ցույց տալով ճանապարհը դեպի նեկտարը։",
+      explain: "Բազմաթիվ ծաղիկներ ունեն ուլտրամանուշակագույն նախշեր, որոնք մեղվին ուղղորդում են դեպի նեկտարանոցներն ու առէջները՝ խնայելով որոնման ժամանակը։"
+    },
+    {
+      id: 3,
+      phase: 1,
+      points: 10,
+      q: "Ի՞նչ տեղեկություն է փոխանցում դաշտային մեղուն «վագլ-պարի» (waggle dance) միջոցով։",
+      options: [
+        "Կերակրման աղբյուրի ուղղությունը (արեգակի ազիմուտի նկատմամբ) և հեռավորությունն ու որակը",
+        "Միայն փեթակում ջերմաստիճանի բարձրացման մասին տագնապ",
+        "Թե որ մեղուն պետք է դառնա մայր մեղու հաջորդ օրը",
+        "Քանի գրամ մոմ է արտադրվել վերջին ժամում"
+      ],
+      correct: 0,
+      hint: "Պարի ուղիղ հատվածի անկյունը և «վագլ»-ի տևողությունը կապված են ուղղության ու հեռավորության հետ։",
+      explain: "Վագլ-պարի ժամանակ մեղվի շարժման անկյունը արեգակի ուղղության նկատմամբ ցույց է տալիս ուղղությունը, իսկ վագլ-հատվածի տևողությունը՝ հեռավորությունը դեպի ծաղկատարածքը։"
+    },
+    {
+      id: 4,
+      phase: 1,
+      points: 10,
+      q: "Ո՞ր օրգաններն են մեղվի համար հիմնական հոտառական և ճաշակային/շոշափելիքային սենսորների կենտրոնը։",
+      options: [
+        "Բեղիկները (antennae), որոնց վրա կան բազմաթիվ սենսիլներ՝ քիմիական և մեխանիկական ընկալիչներ",
+        "Միայն հետին ոտքերի ծաղկափոշու զամբյուղները (corbiculae)",
+        "Թևերի միջև գտնվող շնչանցքները (spiracles)",
+        "Մոմային գեղձերը՝ փորիկի ստորին հատվածում"
+      ],
+      correct: 0,
+      hint: "Մեղուն անընդհատ շարժում է իր երկու բեղիկները՝ «սկանավորելով» հոտերն ու մակերեսները։",
+      explain: "Մեղվի բեղիկները պատված են հազարավոր միկրոսկոպիկ սենսիլներով, որոնք տարբերակում են ծաղկային բույրերը, ֆերոմոնները, ջերմաստիճանը, խոնավությունը և հպումը։"
+    },
+    {
+      id: 5,
+      phase: 1,
+      points: 10,
+      q: "Ինչպե՞ս են մեղուները պահպանում բնի կենտրոնական մասում մոտ 34–35 °C ջերմաստիճանը (հատկապես ձվերի և թրթուրների շրջանում)։",
+      options: [
+        "Շոգին թևերով օդ են շարժում և ջուր ցողում/գոլորշիացնում, իսկ ցրտին՝ խիտ կուտակվում և մկանային թրթռումով ջերմություն տալիս",
+        "Միայն արևային ճառագայթները փեթակի մեջ ուղղելով հայելիների օգնությամբ",
+        "Փեթակի պատերը փակելով կավե շերտով յուրաքանչյուր երեկո",
+        "Մեղուները չեն կարգավորում ջերմաստիճանը և հարմարվում են միջավայրին"
+      ],
+      correct: 0,
+      hint: "Կրծքավանդակի թռիչքային մկանների ոչ թռիչքային կծկումները հզոր ջերմության աղբյուր են։",
+      explain: "Մեղվագերտի զարգացման համար անհրաժեշտ է կայուն միկրոկլիմա (~34–35 °C)։ Մեղուները համատեղում են թևերի օդափոխությունը, ջրի գոլորշիացումը և կրծքային մկանների ջերմաարտադրությունը։"
+    },
+    {
+      id: 6,
+      phase: 1,
+      points: 10,
+      q: "Ի՞նչ կառուցվածքային առանձնահատկություն ունի աշխատավոր մեղվի խայթոցը և ինչու է այն սովորաբար մնում մաշկի մեջ։",
+      options: [
+        "Խայթոցի ոճրիկները (lancets) ունեն ետադարձ ատամիկներ, որոնք խրվում են առաձգական մաշկի մեջ և պոկվում խայթոցային ապարատի հետ",
+        "Խայթոցը ամբողջությամբ ոսկրային է և վերաճում է 10 րոպեում",
+        "Խայթոցը դուրս է գալիս միայն թռիչքի ժամանակ՝ առանց թույնի պարկի",
+        "Աշխատավոր մեղուները ընդհանրապես խայթոց չունեն"
+      ],
+      correct: 0,
+      hint: "Հետադարձ փոքրիկ ատամիկները (barbs) դժվարացնում են խայթոցի դուրս քաշվելը հաստ/առաձգական մաշկից։",
+      explain: "Աշխատավոր մեղվի խայթոցի ատամիկները խրվում են մաշկի մեջ, ինչի պատճառով մեղուն հեռանալիս հաճախ թողնում է խայթոցն ու թույնի գեղձը, ինչը նրա համար մահացու է։"
+    },
+    {
+      id: 7,
+      phase: 1,
+      points: 10,
+      q: "Ի՞նչ է «տարիքային պոլիէթիզմը» (age polyethism) աշխատավոր մեղուների մոտ։",
+      options: [
+        "Աշխատանքային պարտականությունների հաջորդական փոփոխությունը մեղվի կյանքի ընթացքում՝ տարիքին և գեղձերի զարգացմանը զուգահեռ",
+        "Մեղուների բաժանումը միայն երկու խմբի՝ արուների և մայր մեղուների",
+        "Մեղուների կողմից միայն մեկ տեսակի ծաղիկ փոշոտելու սովորությունը",
+        "Գունային փոփոխությունը՝ կախված օրվա ժամից"
+      ],
+      correct: 0,
+      hint: "Սկզբում՝ բջիջների մաքրում և թրթուրների կերակրում, հետո՝ մոմարտադրություն/պահպանություն, վերջում՝ դաշտային աշխատանք։",
+      explain: "Երիտասարդ աշխատավոր մեղուները սկզբում կատարում են ներբնային աշխատանքներ (խնամում են թրթուրներին, կառուցում բջիջներ), ապա դառնում են պահակ և ավելի ուշ՝ դաշտային հավաքիչ։"
+    },
+    {
+      id: 8,
+      phase: 1,
+      points: 10,
+      q: "Ի՞նչ դեր ունեն ֆերոմոնները մեղվաընտանիքի կյանքում։",
+      options: [
+        "Քիմիական «ազդանշանային լեզու» են, որը կարգավորում է ընտանիքի միասնությունը, մայր մեղվի ազդեցությունը, տագնապը և որոնումը",
+        "Ծառայում են միայն բջիջները սոսնձելու համար՝ մոմի փոխարեն",
+        "Արտադրվում են բացառապես ծաղիկների կողմից՝ մեղուներին քշելու համար",
+        "Պահվում են միայն ձմռանը՝ բջիջները սառեցնելու նպատակով"
+      ],
+      correct: 0,
+      hint: "Տագնապի ֆերոմոնները արագ մոբիլիզացնում են պաշտպանական վարքը վտանգի դեպքում։",
+      explain: "Ֆերոմոնները ապահովում են գաղութի սոցիալական կարգավորումը՝ մայրական ֆերոմոններից մինչև տագնապի և հետքի ֆերոմոններ։"
+    },
+    {
+      id: 9,
+      phase: 1,
+      points: 10,
+      q: "Ինչո՞ւ են մեղրահացի բջիջները վեցանկյուն (հեքսագոնալ) ձև ունենում։",
+      options: [
+        "Վեցանկյունները հարթության վրա տեղադրվում են առանց բացերի և տալիս են առավելագույն տարողություն՝ նվազագույն մոմի ծախսով",
+        "Որովհետև մեղվի գլուխը միշտ քառակուսի է, իսկ թևերը՝ կլոր",
+        "Քանի որ վեցանկյունում մեղրը երբեք չի պնդանում",
+        "Միայն դեկորատիվ նպատակով՝ փեթակը գեղեցիկ դարձնելու համար"
+      ],
+      correct: 0,
+      hint: "Կանոնավոր վեցանկյունը օպտիմալ երկրաչափական լուծում է պարագծի/մոմի և մակերեսի/տարողության հարաբերակցությամբ։",
+      explain: "Վեցանկյուն ցանցը ծածկում է հարթությունը առանց դատարկ տարածքների և ապահովում է մոմի նյութի խնայողական օգտագործում՝ պահպանելով մեծ ծավալ ու ամրություն։"
+    },
+    {
+      id: 10,
+      phase: 1,
+      points: 10,
+      q: "Ի՞նչ կենսաբանական/քիմիական գործընթաց է տեղի ունենում ծաղկային նեկտարը մեղր դառնալիս։",
+      options: [
+        "Մեղվի ֆերմենտները (օրինակ՝ ինվերտազը) սախարոզը տրոհում են գլյուկոզայի և ֆրուկտոզայի, իսկ ջրի ավելցուկը գոլորշիանում է",
+        "Նեկտարը պարզապես սառեցվում է առանց որևէ ֆերմենտային փոփոխության",
+        "Սախարոզը վերածվում է բջջանքային մոմի",
+        "Մեղուները նեկտարին ավելացնում են կերակրի աղ՝ չորացնելու համար"
+      ],
+      correct: 0,
+      hint: "Բարդ շաքարը՝ սախարոզը, ֆերմենտների ազդեցությամբ վերածվում է պարզ շաքարների, և խոնավությունը նվազում է։",
+      explain: "Նեկտարը հասունանում է մեղուների ֆերմենտային մշակման և օդափոխության միջոցով գոլորշիացման շնորհիվ, ինչի արդյունքում ստացվում է խիտ ու կայուն մեղր։"
+    },
+
+    // PHASE 2: Nectar Processing Proportions (20 pts each)
+    {
+      id: 11,
+      phase: 2,
+      points: 20,
+      q: "Թարմ նեկտարը պարունակում է 60% ջուր և 40% չոր նյութ (շաքար)։ Քանի՞ գրամ չոր նյութ կա 250 գ նեկտարում։",
+      options: ["100 գ", "150 գ", "60 գ", "90 գ"],
+      correct: 0,
+      hint: "Հաշվիր 250 գ-ի 40%-ը՝ 250 × 0.40։",
+      explain: "250 × 0.40 = 100 գ չոր նյութ (իսկ մնացած 150 գ-ը ջուր է)։"
+    },
+    {
+      id: 12,
+      phase: 2,
+      points: 20,
+      q: "Եթե 400 գ նեկտարից գոլորշիացման ընթացքում հեռանում է 120 գ ջուր, ի՞նչ զանգված կունենա ստացված խտացված նյութը։",
+      options: ["280 գ", "520 գ", "120 գ", "240 գ"],
+      correct: 0,
+      hint: "Սկզբնական զանգվածից հանիր գոլորշիացած ջրի զանգվածը՝ 400 − 120։",
+      explain: "400 − 120 = 280 գ։"
+    },
+    {
+      id: 13,
+      phase: 2,
+      points: 20,
+      q: "Նեկտարում շաքարի և ջրի զանգվածային հարաբերությունը 2 : 3 է։ Քանի՞ գրամ շաքար կա 500 գ նեկտարում։",
+      options: ["200 գ", "300 գ", "100 գ", "250 գ"],
+      correct: 0,
+      hint: "Ընդհանուր մասերի քանակը 2 + 3 = 5 է։ Մեկ մասը 500 / 5 = 100 գ է, շաքարը՝ 2 մաս։",
+      explain: "500 ÷ (2 + 3) = 100 գ մեկ մասը։ Շաքարը 2 մաս է՝ 2 × 100 = 200 գ։"
+    },
+    {
+      id: 14,
+      phase: 2,
+      points: 20,
+      q: "300 գ նեկտարը պարունակում է 25% շաքար։ Երբ ջրի մի մասը գոլորշիանում է, նույն քանակությամբ շաքարը կազմում է արդեն նոր զանգվածի 50%-ը։ Որքա՞ն է նոր զանգվածը։",
+      options: ["150 գ", "75 գ", "200 գ", "120 գ"],
+      correct: 0,
+      hint: "Նախ գտիր շաքարի զանգվածը (300-ի 25%-ը), ապա բաժանիր 0.50-ի։",
+      explain: "Շաքարը՝ 300 × 0.25 = 75 գ։ Քանի որ 75 գ-ը նոր զանգվածի 50%-ն է, նոր զանգվածը 75 ÷ 0.50 = 150 գ է։"
+    },
+    {
+      id: 15,
+      phase: 2,
+      points: 20,
+      q: "Մեկ աշխատավոր մեղուն մեկ թռիչքի ընթացքում բերում է 40 մգ նեկտար։ Քանի՞ թռիչք է պետք 6 գ նեկտար հավաքելու համար (1 գ = 1000 մգ)։",
+      options: ["150 թռիչք", "15 թռիչք", "240 թռիչք", "60 թռիչք"],
+      correct: 0,
+      hint: "6 գ = 6000 մգ։ Բաժանիր 6000 մգ-ը 40 մգ-ի։",
+      explain: "6000 ÷ 40 = 150 թռիչք։"
+    },
+    {
+      id: 16,
+      phase: 2,
+      points: 20,
+      q: "Երկու ծաղկատեսակներից ստացված նեկտարները խառնել են՝ վերցնելով առաջինից 180 գ (30% շաքար) և երկրորդից 120 գ (50% շաքար)։ Որքա՞ն է ընդհանուր շաքարի զանգվածը խառնուրդում։",
+      options: ["114 գ", "90 գ", "60 գ", "150 գ"],
+      correct: 0,
+      hint: "Գումարիր 180-ի 30%-ը և 120-ի 50%-ը։",
+      explain: "180 × 0.30 = 54 գ, 120 × 0.50 = 60 գ։ Ընդամենը՝ 54 + 60 = 114 գ շաքար։"
+    },
+    {
+      id: 17,
+      phase: 2,
+      points: 20,
+      q: "Հասուն մեղրը պարունակում է 80% շաքար և 20% ջուր։ Քանի՞ գրամ նման մեղր կարելի է ստանալ, եթե վերամշակման ընթացքում օգտագործվում է 160 գ մաքուր շաքար։",
+      options: ["200 գ", "128 գ", "320 գ", "180 գ"],
+      correct: 0,
+      hint: "160 գ-ը կազմում է մեղրի 80%-ը (0.8)։ Գտիր ամբողջ զանգվածը։",
+      explain: "160 ÷ 0.80 = 200 գ մեղր։"
+    },
+    {
+      id: 18,
+      phase: 2,
+      points: 20,
+      q: "Նեկտարի ջրի պարունակությունը 75% է։ Ջրի զանգվածի ո՞ր մասն է կազմում չոր նյութը (շաքարը)։",
+      options: ["1/3 (մոտ 33.3%)", "1/4 (25%)", "3/4 (75%)", "1/2 (50%)"],
+      correct: 0,
+      hint: "Չոր նյութը 25% է, իսկ ջուրը՝ 75%։ Համեմատիր 25%-ը 75%-ի հետ։",
+      explain: "Չոր նյութը 25% է, ջուրը՝ 75%։ Հարաբերությունը՝ 25 ÷ 75 = 1/3։"
+    },
+
+    // PHASE 3: Rational Equations (40 pts each)
+    {
+      id: 19,
+      phase: 3,
+      points: 40,
+      q: "Լուծել ռացիոնալ հավասարումը (x ≠ 2).  12 / (x − 2) = 3",
+      options: ["x = 6", "x = 4", "x = 5", "x = −2"],
+      correct: 0,
+      hint: "Բազմապատկիր երկու մասը (x − 2)-ով՝ 12 = 3(x − 2)։",
+      explain: "12 = 3x − 6 ⇒ 3x = 18 ⇒ x = 6 (x ≠ 2 պայմանը բավարարված է)։"
+    },
+    {
+      id: 20,
+      phase: 3,
+      points: 40,
+      q: "Լուծել ռացիոնալ հավասարումը (x ≠ −1).  (2x + 5) / (x + 1) = 3",
+      options: ["x = 2", "x = 4", "x = 1", "x = −2"],
+      correct: 0,
+      hint: "2x + 5 = 3(x + 1)։ Բացիր փակագծերը և արտահայտիր x-ը։",
+      explain: "2x + 5 = 3x + 3 ⇒ 5 − 3 = 3x − 2x ⇒ x = 2։"
+    },
+    {
+      id: 21,
+      phase: 3,
+      points: 40,
+      q: "Լուծել հավասարումը (x ≠ 0, x ≠ −3).  6 / x = 6 / (x + 3) + 1",
+      options: ["x = 2 կամ x = −5", "x = 3 կամ x = −6", "x = 1 կամ x = −4", "x = 6 կամ x = −3"],
+      correct: 0,
+      hint: "Տեղափոխիր կոտորակները ձախ՝ 6/x − 6/(x+3) = 1, և բեր ընդհանուր հայտարարի։",
+      explain: "6(x+3) − 6x = x(x+3) ⇒ 18 = x² + 3x ⇒ x² + 3x − 18 = 0 ⇒ (x−2)(x+5) = 0 ⇒ x = 2 կամ x = −5։"
+    },
+    {
+      id: 22,
+      phase: 3,
+      points: 40,
+      q: "Գտնել x-ը հավասարումից (x ≠ 4).  (x² − 16) / (x − 4) = 10",
+      options: ["x = 6", "x = 4", "x = 14", "x = −6"],
+      correct: 0,
+      hint: "x² − 16-ը վերլուծիր արտադրիչների՝ (x − 4)(x + 4), և կրճատիր (x − 4)-ով։",
+      explain: "Քանի որ x ≠ 4, (x−4)(x+4)/(x−4) = x + 4 = 10 ⇒ x = 6։"
+    },
+    {
+      id: 23,
+      phase: 3,
+      points: 40,
+      q: "Լուծել հավասարումը (x ≠ 1, x ≠ −1).  1 / (x − 1) + 1 / (x + 1) = 4 / (x² − 1)",
+      options: ["x = 2", "x = 1", "x = −2", "x = 0"],
+      correct: 0,
+      hint: "Նկատիր, որ x² − 1 = (x − 1)(x + 1)։ Բազմապատկիր ընդհանուր հայտարարով։",
+      explain: "(x + 1) + (x − 1) = 4 ⇒ 2x = 4 ⇒ x = 2։"
+    },
+    {
+      id: 24,
+      phase: 3,
+      points: 40,
+      q: "Երկու մեղու միասին փեթակ են տեղափոխում որոշակի քանակությամբ նեկտար 6 րոպեում։ Առաջինը մենակ կարող է անել դա 10 րոպեում։ Քանի՞ րոպեում կանի երկրորդը մենակ (t > 0)։  1/10 + 1/t = 1/6",
+      options: ["15 րոպե", "16 րոպե", "12 րոպե", "8 րոպե"],
+      correct: 0,
+      hint: "1/t = 1/6 − 1/10 = (5 − 3)/30 = 2/30 = 1/15։",
+      explain: "1/t = 1/15 ⇒ t = 15 րոպե։"
+    },
+    {
+      id: 25,
+      phase: 3,
+      points: 40,
+      q: "Լուծել ռացիոնալ հավասարումը (x ≠ 3).  (3x − 1) / (x − 3) = 4 + 8 / (x − 3)",
+      options: ["x = −3", "x = 3", "x = 5", "x = 1"],
+      correct: 0,
+      hint: "Բազմապատկիր երկու մասը (x − 3)-ով (պահելով x ≠ 3)։",
+      explain: "3x − 1 = 4(x − 3) + 8 ⇒ 3x − 1 = 4x − 4 ⇒ x = 3։ Սակայն x ≠ 3 պայմանով այս ռացիոնալ հավասարումը լուծում չունի։"
+    }
+  ];
+
+  // Fix Q25 so it has a valid answer among options while keeping mathematical rigor:
+  // Let's make Q25: (3x + 5) / (x + 1) = 4  => 3x + 5 = 4x + 4 => x = 1 (x != -1)
+  QUESTIONS[24] = {
+    id: 25,
+    phase: 3,
+    points: 40,
+    q: "Լուծել ռացիոնալ հավասարումը (x ≠ −1).  (3x + 5) / (x + 1) = 4",
+    options: ["x = 1", "x = 9", "x = −1", "x = 2"],
+    correct: 0,
+    hint: "Բազմապատկիր երկու մասը (x + 1)-ով՝ 3x + 5 = 4(x + 1)։",
+    explain: "3x + 5 = 4x + 4 ⇒ 5 − 4 = 4x − 3x ⇒ x = 1 (x ≠ −1 պայմանը բավարարված է)։"
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          profiles: structuredClone(DEFAULT_PROFILES),
+          activeProfileId: DEFAULT_PROFILES[0].id,
+          view: "hub",
+          activePhase: 1,
+          questionIndex: 0,
+          rage: 0,
+          doubleNextPoints: false,
+          revealedHint: false,
+          answeredCurrent: false,
+          lastChoice: null,
+          bg: { color1: "#ffd12e", color2: "#e88b00", twist: 0, speed: 45 }
+        };
+      }
+      const parsed = JSON.parse(raw);
+      return {
+        profiles: Array.isArray(parsed.profiles) && parsed.profiles.length ? parsed.profiles : structuredClone(DEFAULT_PROFILES),
+        activeProfileId: parsed.activeProfileId || DEFAULT_PROFILES[0].id,
+        view: parsed.view === "quiz" ? "quiz" : "hub",
+        activePhase: [1, 2, 3].includes(parsed.activePhase) ? parsed.activePhase : 1,
+        questionIndex: Number.isInteger(parsed.questionIndex) ? parsed.questionIndex : 0,
+        rage: typeof parsed.rage === "number" ? Math.max(0, Math.min(100, parsed.rage)) : 0,
+        doubleNextPoints: Boolean(parsed.doubleNextPoints),
+        revealedHint: false,
+        answeredCurrent: false,
+        lastChoice: null,
+        bg: {
+          color1: parsed.bg?.color1 || "#ffd12e",
+          color2: parsed.bg?.color2 || "#e88b00",
+          twist: typeof parsed.bg?.twist === "number" ? parsed.bg.twist : 0,
+          speed: typeof parsed.bg?.speed === "number" ? parsed.bg.speed : 45
+        }
+      };
+    } catch (_) {
+      return {
+        profiles: structuredClone(DEFAULT_PROFILES),
+        activeProfileId: DEFAULT_PROFILES[0].id,
+        view: "hub",
+        activePhase: 1,
+        questionIndex: 0,
+        rage: 0,
+        doubleNextPoints: false,
+        revealedHint: false,
+        answeredCurrent: false,
+        lastChoice: null,
+        bg: { color1: "#ffd12e", color2: "#e88b00", twist: 0, speed: 45 }
+      };
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        profiles: state.profiles,
+        activeProfileId: state.activeProfileId,
+        view: state.view,
+        activePhase: state.activePhase,
+        questionIndex: state.questionIndex,
+        rage: state.rage,
+        doubleNextPoints: state.doubleNextPoints,
+        bg: state.bg
+      }));
+    } catch (_) {}
+  }
+
+  function getActiveProfile() {
+    let prof = state.profiles.find((p) => p.id === state.activeProfileId);
+    if (!prof) {
+      prof = state.profiles[0];
+      state.activeProfileId = prof.id;
+    }
+    return prof;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function applyBackgroundStyle() {
+    const root = document.documentElement;
+    root.style.setProperty("--ray-1", state.bg.color1);
+    root.style.setProperty("--ray-2", state.bg.color2);
+    root.style.setProperty("--twist", `${state.bg.twist}deg`);
+    if (state.bg.speed <= 0) {
+      root.style.setProperty("--spin-speed", "999999s");
+    } else {
+      // speed 1..100 -> duration ~120s down to ~6s
+      const duration = Math.max(6, Math.round(125 - state.bg.speed * 1.18));
+      root.style.setProperty("--spin-speed", `${duration}s`);
+    }
+
+    const c1Input = document.getElementById("bgColor1Input");
+    const c2Input = document.getElementById("bgColor2Input");
+    const twistInput = document.getElementById("bgTwistRange");
+    const speedInput = document.getElementById("bgSpeedRange");
+    if (c1Input) c1Input.value = state.bg.color1;
+    if (c2Input) c2Input.value = state.bg.color2;
+    if (twistInput) twistInput.value = String(state.bg.twist);
+    if (speedInput) speedInput.value = String(state.bg.speed);
+  }
+
+  function renderBeeSVG(profile) {
+    const bee = profile.bee || { color: "#ffca18", shape: "classic", type: "worker" };
+    const eq = profile.equipped || { hat: "none", accessory: "none" };
+    const bodyRx = bee.shape === "chubby" ? 56 : bee.shape === "sleek" ? 42 : 49;
+    const bodyRy = bee.shape === "chubby" ? 37 : bee.shape === "sleek" ? 31 : 34;
+
+    const wingScale = bee.type === "scout" ? 1.15 : bee.type === "royal" ? 1.05 : 1.0;
+
+    return `
+      <svg class="bee-svg" viewBox="0 0 220 170" role="img" aria-label="Խաղացողի մեղուն">
+        <!-- Wings -->
+        <g transform="translate(105, 48) scale(${wingScale})">
+          <ellipse cx="-20" cy="-16" rx="22" ry="12" transform="rotate(-24 -20 -16)" fill="rgba(235,248,255,0.82)" stroke="#1b1610" stroke-width="3" />
+          <ellipse cx="14" cy="-18" rx="24" ry="13" transform="rotate(20 14 -18)" fill="rgba(235,248,255,0.82)" stroke="#1b1610" stroke-width="3" />
+        </g>
+
+        <!-- Stinger -->
+        <polygon points="48,96 28,102 48,108" fill="#2c241b" stroke="#120e09" stroke-width="2.5" />
+
+        <!-- Body -->
+        <ellipse cx="105" cy="102" rx="${bodyRx}" ry="${bodyRy}" fill="${bee.color}" stroke="#120e09" stroke-width="3.5" />
+
+        <!-- Stripes clipped inside body -->
+        <defs>
+          <clipPath id="beeBodyClip">
+            <ellipse cx="105" cy="102" rx="${bodyRx - 2}" ry="${bodyRy - 2}" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#beeBodyClip)" fill="#18130d">
+          <rect x="74" y="55" width="12" height="95" />
+          <rect x="98" y="55" width="12" height="95" />
+          <rect x="122" y="55" width="11" height="95" />
+        </g>
+
+        <!-- Head -->
+        <circle cx="152" cy="96" r="24" fill="${bee.color}" stroke="#120e09" stroke-width="3.5" />
+
+        <!-- Antennae -->
+        <path d="M160,74 Q172,46 188,42" fill="none" stroke="#120e09" stroke-width="3" stroke-linecap="round" />
+        <circle cx="188" cy="42" r="4" fill="#ffdf5d" stroke="#120e09" stroke-width="2" />
+        <path d="M148,74 Q150,44 162,34" fill="none" stroke="#120e09" stroke-width="3" stroke-linecap="round" />
+        <circle cx="162" cy="34" r="4" fill="#ffdf5d" stroke="#120e09" stroke-width="2" />
+
+        <!-- Eye -->
+        <circle cx="160" cy="93" r="6.5" fill="#120e09" />
+        <circle cx="162" cy="91" r="2.2" fill="#ffffff" />
+
+        <!-- Royal badge if type is royal -->
+        ${bee.type === "royal" ? `<circle cx="105" cy="102" r="8" fill="#ff4d4d" stroke="#120e09" stroke-width="2" />` : ""}
+
+        <!-- Cosmetic: Glasses -->
+        ${eq.accessory === "glasses" ? `
+          <rect x="149" y="85" width="21" height="15" rx="3" fill="rgba(30,30,45,0.45)" stroke="#120e09" stroke-width="3" />
+          <line x1="142" y1="92" x2="149" y2="92" stroke="#120e09" stroke-width="3" />
+        ` : ""}
+
+        <!-- Cosmetic: Crown -->
+        ${eq.hat === "crown" ? `
+          <polygon points="138,73 142,54 152,65 162,52 166,73" fill="#ffd43b" stroke="#120e09" stroke-width="2.5" />
+        ` : ""}
+      </svg>
+    `;
+  }
+
+  function getPhaseQuestions(phase) {
+    return QUESTIONS.filter((q) => q.phase === phase);
+  }
+
+  function renderHub(profile) {
+    const phaseMeta = [
+      { phase: 1, title: "Փուլ 1. Մեղվի կենսաբանություն", pts: "10 միավոր / հարց", count: 10 },
+      { phase: 2, title: "Փուլ 2. Նեկտարի համամասնություններ", pts: "20 միավոր / հարց", count: 8 },
+      { phase: 3, title: "Փուլ 3. Ռացիոնալ հավասարումներ", pts: "40 միավոր / հարց", count: 7 }
+    ];
+
+    const solvedSet = new Set(profile.solvedIds || []);
+    const bee = profile.bee || { color: "#ffca18", shape: "classic", type: "worker" };
+
+    return `
+      <header class="px-panel top-header">
+        <div class="brand-title">
+          <span>🐝 ՄԵՂՎԱՓԵԹԱԿԻ ԳԱՂՏՆԻՔՆԵՐԸ</span>
+        </div>
+
+        <div class="header-stats">
+          <label style="font-size:0.85rem; font-weight:800; color:var(--text-muted);">
+            Խաղացող.
+            <select id="playerSelect" class="player-select" aria-label="Ընտրել խաղացողին">
+              ${state.profiles.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === profile.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+            </select>
+          </label>
+
+          <div class="stat-badge">🍯 Միավոր. <span id="hudPoints" style="color:#ffd12e;">${profile.points}</span></div>
+          <div class="stat-badge">✅ Լուծված. <span>${solvedSet.size}/${QUESTIONS.length}</span></div>
+          ${state.doubleNextPoints ? `<div class="stat-badge" style="border-color:#5ce07e; color:#7ef29d;">⚡ x2 ԱԿՏԻՎ</div>` : ""}
+        </div>
+      </header>
+
+      <main class="hub-grid">
+        <!-- Column 1: Bee Customization & Rage Meter -->
+        <section class="px-panel">
+          <div class="section-heading">
+            <span>🎨 Մեղվի տեսքը</span>
+            <span style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(profile.name)}</span>
+          </div>
+
+          <div class="bee-stage">
+            ${renderBeeSVG(profile)}
+          </div>
+
+          <div class="custom-row">
+            <span class="custom-label">Մեղվի գույնը</span>
+            <div class="color-swatches">
+              ${["#ffca18", "#ff922b", "#ffd43b", "#ff6b6b", "#69db7c", "#4dabf7", "#da77f2"].map((col) => `
+                <button type="button" class="swatch-btn" data-bee-color="${col}" style="background:${col}; outline:${bee.color.toLowerCase() === col ? "2px solid #fff" : "none"};" title="${col}"></button>
+              `).join("")}
+              <input type="color" id="beeCustomColor" value="${bee.color}" title="Այլ գույն" style="width:32px; height:26px; border:2px solid #120e09; border-radius:4px; cursor:pointer;" />
+            </div>
+          </div>
+
+          <div class="custom-row">
+            <span class="custom-label">Մարմնի ձևը</span>
+            <div class="option-chips">
+              <button type="button" class="chip-btn ${bee.shape === "classic" ? "active" : ""}" data-bee-shape="classic">Դասական</button>
+              <button type="button" class="chip-btn ${bee.shape === "chubby" ? "active" : ""}" data-bee-shape="chubby">Թմբլիկ</button>
+              <button type="button" class="chip-btn ${bee.shape === "sleek" ? "active" : ""}" data-bee-shape="sleek">Սլացիկ</button>
+            </div>
+          </div>
+
+          <div class="custom-row">
+            <span class="custom-label">Մեղվի տեսակը</span>
+            <div class="option-chips">
+              <button type="button" class="chip-btn ${bee.type === "worker" ? "active" : ""}" data-bee-type="worker">Աշխատավոր</button>
+              <button type="button" class="chip-btn ${bee.type === "scout" ? "active" : ""}" data-bee-type="scout">Հետախույզ</button>
+              <button type="button" class="chip-btn ${bee.type === "royal" ? "active" : ""}" data-bee-type="royal">Արքայական</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.12);">
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800;">
+              <span>💢 Բզզիկի ցասում</span>
+              <span>${Math.round(state.rage)}%</span>
+            </div>
+            <div class="rage-bar-outer">
+              <div class="rage-bar-fill" style="width:${Math.min(100, Math.max(0, state.rage))}%;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 2: Phases & Quick Start -->
+        <section class="px-panel">
+          <div class="section-heading">
+            <span>📚 Խաղի փուլեր (25 հարց)</span>
+          </div>
+
+          <div class="phase-list">
+            ${phaseMeta.map((pm) => {
+              const pQs = getPhaseQuestions(pm.phase);
+              const doneInPhase = pQs.filter((q) => solvedSet.has(q.id)).length;
+              return `
+                <div class="phase-card">
+                  <div class="phase-top">
+                    <span>${pm.title}</span>
+                    <span style="color:#ffd12e; font-size:0.85rem;">${pm.pts}</span>
+                  </div>
+                  <div class="muted-note">Հարցեր՝ ${pm.count} • Լուծված՝ ${doneInPhase}/${pm.count}</div>
+                  <div style="margin-top:4px;">
+                    <button type="button" class="px-btn px-btn-green" data-start-phase="${pm.phase}" style="width:100%;">
+                      ▶ Սկսել Փուլ ${pm.phase}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <!-- Column 3: Honey Shop -->
+        <section class="px-panel">
+          <div class="section-heading">
+            <span>🛒 Մեղրե խանութ</span>
+            <span style="font-size:0.86rem; color:#ffd12e;">${profile.points} միավոր</span>
+          </div>
+
+          <div class="shop-grid">
+            ${SHOP_ITEMS.map((item) => {
+              const isCosmetic = Boolean(item.cosmeticSlot);
+              const owned = isCosmetic && Array.isArray(profile.ownedItems) && profile.ownedItems.includes(item.id);
+              const equipped = isCosmetic && profile.equipped && profile.equipped[item.cosmeticSlot] === item.cosmeticValue;
+              const canAfford = profile.points >= item.price;
+
+              let actionBtnHtml = "";
+              if (isCosmetic && owned) {
+                actionBtnHtml = `
+                  <button type="button" class="px-btn ${equipped ? "px-btn-dark" : "px-btn-blue"}" data-equip-item="${item.id}" style="width:100%; font-size:0.84rem;">
+                    ${equipped ? "✓ Հագնված է (Հանել)" : "Հագնել"}
+                  </button>
+                `;
+              } else {
+                actionBtnHtml = `
+                  <button type="button" class="px-btn ${canAfford ? "" : "px-btn-dark"}" data-buy-item="${item.id}" ${!canAfford ? "disabled" : ""} style="width:100%; font-size:0.84rem;">
+                    ${canAfford ? "Գնել" : "Քիչ միավոր"}
+                  </button>
+                `;
+              }
+
+              return `
+                <div class="shop-card">
+                  <div>
+                    <div class="shop-title">${item.name}</div>
+                    <div class="muted-note" style="margin-top:4px; font-size:0.8rem;">${item.desc}</div>
+                  </div>
+                  <div>
+                    <div class="shop-price" style="margin-bottom:6px;">🍯 ${item.price} միավոր</div>
+                    ${actionBtnHtml}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      </main>
+    `;
+  }
+
+  function renderQuiz(profile) {
+    const pQs = getPhaseQuestions(state.activePhase);
+    const safeIdx = Math.max(0, Math.min(pQs.length - 1, state.questionIndex));
+    state.questionIndex = safeIdx;
+    const q = pQs[safeIdx];
+    const solvedSet = new Set(profile.solvedIds || []);
+    const alreadySolved = solvedSet.has(q.id);
+
+    const letters = ["Ա", "Բ", "Գ", "Դ"];
+
+    return `
+      <header class="px-panel top-header">
+        <div class="brand-title" style="font-size:clamp(1.05rem, 1.9vw, 1.45rem);">
+          <span>🐝 Փուլ ${state.activePhase} • Հարց ${safeIdx + 1}/${pQs.length}</span>
+        </div>
+
+        <div class="header-stats">
+          <div class="stat-badge">👤 ${escapeHtml(profile.name)}</div>
+          <div class="stat-badge">🍯 Միավոր. <span style="color:#ffd12e;">${profile.points}</span></div>
+          <div class="stat-badge">💢 Ցասում. <span style="color:#ff7070;">${Math.round(state.rage)}%</span></div>
+          ${state.doubleNextPoints ? `<div class="stat-badge" style="border-color:#5ce07e; color:#7ef29d;">⚡ x2 ԱԿՏԻՎ</div>` : ""}
+          <button type="button" class="px-btn px-btn-dark" id="btnBackToHub" style="padding:7px 12px; font-size:0.84rem;">🏠 Մենյու</button>
+        </div>
+      </header>
+
+      <main class="quiz-wrap">
+        <section class="px-panel">
+          <div class="quiz-meta-row">
+            <span class="stat-badge" style="background:#261d12;">+${q.points} միավոր</span>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="px-btn px-btn-blue" id="btnUseHint" style="padding:7px 12px; font-size:0.84rem;">
+                🔍 Հուշում (150 միավոր)
+              </button>
+              <button type="button" class="px-btn px-btn-dark" id="btnPrevQ" ${safeIdx === 0 ? "disabled" : ""} style="padding:7px 12px; font-size:0.84rem;">
+                ◀ Նախորդը
+              </button>
+              <button type="button" class="px-btn px-btn-green" id="btnNextQ" style="padding:7px 12px; font-size:0.84rem;">
+                ${safeIdx < pQs.length - 1 ? "Հաջորդը ▶" : "Ավարտել փուլը"}
+              </button>
+            </div>
+          </div>
+
+          <h2 class="question-text">${escapeHtml(q.q)}</h2>
+
+          <div class="options-grid">
+            ${q.options.map((opt, idx) => {
+              let extraClass = "";
+              if (state.answeredCurrent) {
+                if (idx === q.correct) extraClass = "correct";
+                else if (idx === state.lastChoice && idx !== q.correct) extraClass = "wrong";
+              }
+              return `
+                <button type="button" class="px-btn option-btn ${extraClass}" data-answer-idx="${idx}" ${state.answeredCurrent ? "disabled" : ""}>
+                  <strong>${letters[idx] || idx + 1}.</strong>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${state.revealedHint ? `
+            <div class="hint-box">💡 Հուշում. ${escapeHtml(q.hint)}</div>
+          ` : ""}
+
+          ${state.answeredCurrent ? `
+            <div class="feedback-box">
+              <div style="font-weight:900; margin-bottom:4px; color:${state.lastChoice === q.correct ? "#69db7c" : "#ff8787"};">
+                ${state.lastChoice === q.correct
+                  ? (alreadySolved ? "✓ Ճիշտ է (այս հարցն արդեն լուծված էր)։" : `✓ Ճիշտ է։ Միավորները թարմացվել են։`)
+                  : "✕ Սխալ պատասխան։ Բզզիկի ցասումը բարձրացավ։"}
+              </div>
+              <div>${escapeHtml(q.explain)}</div>
+            </div>
+          ` : ""}
+        </section>
+      </main>
+    `;
+  }
+
+  function renderApp() {
+    applyBackgroundStyle();
+    const profile = getActiveProfile();
+    const root = document.getElementById("app-root");
+    if (!root) return;
+
+    root.innerHTML = state.view === "quiz" ? renderQuiz(profile) : renderHub(profile);
+    bindEvents(profile);
+  }
+
+  function bindEvents(profile) {
+    const playerSelect = document.getElementById("playerSelect");
+    if (playerSelect) {
+      playerSelect.addEventListener("change", (e) => {
+        state.activeProfileId = e.target.value;
+        state.answeredCurrent = false;
+        state.lastChoice = null;
+        state.revealedHint = false;
+        saveState();
+        renderApp();
+        showToast(`Փոխվեց խաղացողը՝ ${getActiveProfile().name}`);
+      });
+    }
+
+    // Bee color swatches & custom color
+    document.querySelectorAll("[data-bee-color]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        profile.bee = { ...(profile.bee || {}), color: btn.dataset.beeColor };
+        saveState();
+        renderApp();
+      });
+    });
+
+    const beeCustomColor = document.getElementById("beeCustomColor");
+    if (beeCustomColor) {
+      beeCustomColor.addEventListener("input", (e) => {
+        profile.bee = { ...(profile.bee || {}), color: e.target.value };
+        saveState();
+        renderApp();
+      });
+    }
+
+    // Bee shape
+    document.querySelectorAll("[data-bee-shape]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        profile.bee = { ...(profile.bee || {}), shape: btn.dataset.beeShape };
+        saveState();
+        renderApp();
+      });
+    });
+
+    // Bee type
+    document.querySelectorAll("[data-bee-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        profile.bee = { ...(profile.bee || {}), type: btn.dataset.beeType };
+        saveState();
+        renderApp();
+      });
+    });
+
+    // Start Phase
+    document.querySelectorAll("[data-start-phase]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ph = Number(btn.dataset.startPhase);
+        state.activePhase = ph;
+        state.questionIndex = 0;
+        state.view = "quiz";
+        state.answeredCurrent = false;
+        state.lastChoice = null;
+        state.revealedHint = false;
+        saveState();
+        renderApp();
+      });
+    });
+
+    // Shop Buy & Equip
+    document.querySelectorAll("[data-buy-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = SHOP_ITEMS.find((i) => i.id === btn.dataset.buyItem);
+        if (!item) return;
+        if (profile.points < item.price) {
+          showToast("Բավարար միավորներ չկան։");
+          return;
+        }
+        profile.points -= item.price;
+
+        if (item.id === "hint_pack") {
+          state.revealedHint = true;
+          showToast("Հուշումը բացվեց։");
+        } else if (item.id === "double_pts") {
+          state.doubleNextPoints = true;
+          showToast("Կրկնակի միավորը (x2) ակտիվացվեց։");
+        } else if (item.id === "shield_rage") {
+          state.rage = Math.max(0, state.rage - 35);
+          showToast("Բզզիկի ցասումը նվազեց 35%-ով։");
+        } else if (item.cosmeticSlot) {
+          profile.ownedItems = Array.from(new Set([...(profile.ownedItems || []), item.id]));
+          profile.equipped = { ...(profile.equipped || {}), [item.cosmeticSlot]: item.cosmeticValue };
+          showToast(`Գնվեց և հագնվեց՝ ${item.name}`);
+        }
+
+        saveState();
+        renderApp();
+      });
+    });
+
+    document.querySelectorAll("[data-equip-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = SHOP_ITEMS.find((i) => i.id === btn.dataset.equipItem);
+        if (!item || !item.cosmeticSlot) return;
+        profile.equipped = profile.equipped || { hat: "none", accessory: "none" };
+        const current = profile.equipped[item.cosmeticSlot];
+        profile.equipped[item.cosmeticSlot] = current === item.cosmeticValue ? "none" : item.cosmeticValue;
+        saveState();
+        renderApp();
+      });
+    });
+
+    // Quiz actions
+    const btnBackToHub = document.getElementById("btnBackToHub");
+    if (btnBackToHub) {
+      btnBackToHub.addEventListener("click", () => {
+        state.view = "hub";
+        state.answeredCurrent = false;
+        state.lastChoice = null;
+        state.revealedHint = false;
+        saveState();
+        renderApp();
+      });
+    }
+
+    const btnUseHint = document.getElementById("btnUseHint");
+    if (btnUseHint) {
+      btnUseHint.addEventListener("click", () => {
+        if (state.revealedHint) {
+          showToast("Այս հարցի հուշումն արդեն բացված է։");
+          return;
+        }
+        if (profile.points < 150) {
+          showToast("Հուշման համար անհրաժեշտ է 150 միավոր։");
+          return;
+        }
+        profile.points -= 150;
+        state.revealedHint = true;
+        saveState();
+        renderApp();
+        showToast("Հուշումը բացվեց (-150 միավոր)։");
+      });
+    }
+
+    document.querySelectorAll("[data-answer-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.answeredCurrent) return;
+        const pQs = getPhaseQuestions(state.activePhase);
+        const q = pQs[state.questionIndex];
+        const chosen = Number(btn.dataset.answerIdx);
+        state.answeredCurrent = true;
+        state.lastChoice = chosen;
+
+        profile.solvedIds = Array.isArray(profile.solvedIds) ? profile.solvedIds : [];
+        if (chosen === q.correct) {
+          if (!profile.solvedIds.includes(q.id)) {
+            let earned = q.points;
+            if (state.doubleNextPoints) {
+              earned *= 2;
+              state.doubleNextPoints = false;
+            }
+            profile.points += earned;
+            profile.solvedIds.push(q.id);
+            showToast(`+${earned} միավոր։`);
+          }
+          state.rage = Math.max(0, state.rage - 10);
+        } else {
+          state.rage = Math.min(100, state.rage + 25);
+          if (state.rage >= 100) {
+            const overlay = document.getElementById("crack-overlay");
+            if (overlay) overlay.classList.remove("hidden");
+          }
+        }
+
+        saveState();
+        renderApp();
+      });
+    });
+
+    const btnPrevQ = document.getElementById("btnPrevQ");
+    if (btnPrevQ) {
+      btnPrevQ.addEventListener("click", () => {
+        if (state.questionIndex > 0) {
+          state.questionIndex -= 1;
+          state.answeredCurrent = false;
+          state.lastChoice = null;
+          state.revealedHint = false;
+          saveState();
+          renderApp();
+        }
+      });
+    }
+
+    const btnNextQ = document.getElementById("btnNextQ");
+    if (btnNextQ) {
+      btnNextQ.addEventListener("click", () => {
+        const pQs = getPhaseQuestions(state.activePhase);
+        if (state.questionIndex < pQs.length - 1) {
+          state.questionIndex += 1;
+          state.answeredCurrent = false;
+          state.lastChoice = null;
+          state.revealedHint = false;
+          saveState();
+          renderApp();
+        } else {
+          state.view = "hub";
+          state.answeredCurrent = false;
+          state.lastChoice = null;
+          state.revealedHint = false;
+          saveState();
+          renderApp();
+          showToast(`Փուլ ${state.activePhase}-ն ավարտվեց։`);
+        }
+      });
+    }
+  }
+
+  function initGlobalBgControls() {
+    const c1Input = document.getElementById("bgColor1Input");
+    const c2Input = document.getElementById("bgColor2Input");
+    const twistInput = document.getElementById("bgTwistRange");
+    const speedInput = document.getElementById("bgSpeedRange");
+    const resetBtn = document.getElementById("btnResetBg");
+
+    if (c1Input) {
+      c1Input.addEventListener("input", (e) => {
+        state.bg.color1 = e.target.value;
+        applyBackgroundStyle();
+        saveState();
+      });
+    }
+
+    if (c2Input) {
+      c2Input.addEventListener("input", (e) => {
+        state.bg.color2 = e.target.value;
+        applyBackgroundStyle();
+        saveState();
+      });
+    }
+
+    document.querySelectorAll(".preset-dot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.bg.color1 = btn.dataset.c1;
+        state.bg.color2 = btn.dataset.c2;
+        applyBackgroundStyle();
+        saveState();
+      });
+    });
+
+    if (twistInput) {
+      twistInput.addEventListener("input", (e) => {
+        state.bg.twist = Number(e.target.value) || 0;
+        applyBackgroundStyle();
+        saveState();
+      });
+    }
+
+    if (speedInput) {
+      speedInput.addEventListener("input", (e) => {
+        state.bg.speed = Number(e.target.value);
+        applyBackgroundStyle();
+        saveState();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.bg = { color1: "#ffd12e", color2: "#e88b00", twist: 0, speed: 45 };
+        applyBackgroundStyle();
+        saveState();
+        showToast("Ֆոնը վերականգնվեց։");
+      });
+    }
+
+    const coolBtn = document.getElementById("btnCoolRage");
+    const crackHubBtn = document.getElementById("btnCrackToHub");
+    const overlay = document.getElementById("crack-overlay");
+
+    if (coolBtn) {
+      coolBtn.addEventListener("click", () => {
+        state.rage = 40;
+        if (overlay) overlay.classList.add("hidden");
+        saveState();
+        renderApp();
+        showToast("Բզզիկը հանգստացավ (40%)։");
+      });
+    }
+
+    if (crackHubBtn) {
+      crackHubBtn.addEventListener("click", () => {
+        state.rage = 30;
+        state.view = "hub";
+        state.answeredCurrent = false;
+        state.lastChoice = null;
+        state.revealedHint = false;
+        if (overlay) overlay.classList.add("hidden");
+        saveState();
+        renderApp();
+      });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  initGlobalBgControls();
+  renderApp();
+})();
+</script>
+</body>
+</html>
