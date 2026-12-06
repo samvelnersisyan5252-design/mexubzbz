@@ -37,7 +37,7 @@
 
   .app-container {
     width: 100%;
-    max-width: 1020px;
+    max-width: 1060px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -151,7 +151,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 210px;
+    min-height: 215px;
     background: radial-gradient(circle at center, rgba(255, 202, 24, 0.18), rgba(0, 0, 0, 0.45));
     border: 2px solid rgba(245, 183, 39, 0.45);
     border-radius: 12px;
@@ -301,7 +301,7 @@
     font-size: 0.95rem;
   }
 
-  .shop-panel {
+  .panel-box {
     margin-top: 18px;
     background: var(--bg-panel);
     border: 1px solid var(--border-gold);
@@ -310,7 +310,7 @@
     display: none;
   }
 
-  .shop-panel.visible {
+  .panel-box.visible {
     display: block;
   }
 
@@ -343,6 +343,27 @@
     color: #fcd34d;
     font-weight: 700;
   }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .theme-btn {
+    background: #1a1108;
+    border: 1px solid var(--border-gold);
+    color: var(--text-main);
+    padding: 12px;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .theme-btn.active {
+    border-color: var(--gold-light);
+    background: rgba(245, 183, 39, 0.2);
+  }
 </style>
 </head>
 <body>
@@ -354,7 +375,8 @@
       <p>Մաթեմատիկական և տրամաբանական մարտահրավեր մեղրահացի բջիջներում</p>
     </div>
     <div class="header-right">
-      <div class="stats-pill" id="scoreBadge">Միավորներ՝ 0 • Լուծված՝ 0/6</div>
+      <div class="stats-pill" id="scoreBadge">Միավորներ՝ 0 • Լուծված՝ 0/8</div>
+      <button type="button" class="btn-outline" id="toggleThemeBtn">🎨 Ֆոն</button>
       <button type="button" class="btn-gold" id="toggleShopBtn">🛒 Խանութ</button>
     </div>
   </header>
@@ -376,327 +398,5 @@
           <div class="anger-fill" id="angerFill"></div>
         </div>
       </div>
-      <div class="muted-note" id="beeStatusText" style="max-width: 560px;">
-        Մեղուն հանգիստ է։ Սխալ պատասխանները բարձրացնում են բարկությունը, իսկ խանութի իրերը՝ հանգստացնում։
-      </div>
-    </div>
-
-    <div class="hex-grid" id="hexGrid"></div>
-
-    <div class="question-box" id="questionBox">
-      <div class="q-title" id="qTitle">Բջիջ #1</div>
-      <div class="q-text" id="qText"></div>
-      <div class="options-grid" id="optionsGrid"></div>
-      <div class="feedback-msg" id="feedbackMsg"></div>
-    </div>
-
-    <section class="shop-panel" id="shopPanel">
-      <div class="section-heading" style="margin-bottom: 6px;">
-        <span>🛒 Մեղվափեթակի Խանութ</span>
-        <button type="button" class="btn-outline" id="closeShopBtn">Փակել</button>
-      </div>
-      <div class="muted-note">Ծախսիր միավորներդ՝ մեղվին հանգստացնելու կամ խաղի ընթացքը հեշտացնելու համար։</div>
-
-      <div class="shop-grid">
-        <div class="shop-item">
-          <div>
-            <div class="shop-item-title">🍯 Թարմ Նեկտար</div>
-            <div class="muted-note" style="margin-top: 4px;">Իջեցնում է մեղվի բարկությունը 30%-ով։</div>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span class="shop-item-cost">10 միավոր</span>
-            <button type="button" class="btn-gold" id="buyNectarBtn">Գնել</button>
-          </div>
-        </div>
-
-        <div class="shop-item">
-          <div>
-            <div class="shop-item-title">💨 Ծխահարման Ծուխ</div>
-            <div class="muted-note" style="margin-top: 4px;">Լիովին հանգստացնում է մեղվին (0% բարկություն)։</div>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span class="shop-item-cost">20 միավոր</span>
-            <button type="button" class="btn-gold" id="buySmokeBtn">Գնել</button>
-          </div>
-        </div>
-
-        <div class="shop-item">
-          <div>
-            <div class="shop-item-title">💡 Հուշում / Բացում</div>
-            <div class="muted-note" style="margin-top: 4px;">Ավտոմատ լուծում է ընթացիկ բացված բջիջը։</div>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span class="shop-item-cost">25 միավոր</span>
-            <button type="button" class="btn-gold" id="buyHintBtn">Գնել</button>
-          </div>
-        </div>
-      </div>
-      <div class="feedback-msg" id="shopMsg"></div>
-    </section>
-  </main>
-</div>
-
-<script>
-  const STORAGE_KEY = 'meghvapetak_hive_v4';
-
-  const QUESTIONS = [
-    {
-      id: 1,
-      title: 'Բջիջ #1 • Մեղրահացի անկյունները',
-      text: 'Քանի՞ ներքին անկյուն և կողմ ունի մեղվափեթակի կանոնավոր բջիջը (վեցանկյունը), և քանի՞ աստիճան է դրա յուրաքանչյուր ներքին անկյունը։',
-      options: ['6 կողմ, 120°', '6 կողմ, 108°', '5 կողմ, 120°', '8 կողմ, 135°'],
-      answer: 0,
-      points: 10
-    },
-    {
-      id: 2,
-      title: 'Բջիջ #2 • Նեկտարի հավաքում',
-      text: 'Մեկ աշխատավոր մեղուն 1 թռիչքի ընթացքում բերում է 40 մգ նեկտար։ Քանի՞ թռիչք է պետք 1 գրամ (1000 մգ) նեկտար հավաքելու համար։',
-      options: ['20 թռիչք', '25 թռիչք', '40 թռիչք', '50 թռիչք'],
-      answer: 1,
-      points: 15
-    },
-    {
-      id: 3,
-      title: 'Բջիջ #3 • Ամենաարդյունավետ պատկերը',
-      text: 'Ինչո՞ւ են մեղուները բջիջները կառուցում կանոնավոր վեցանկյան տեսքով, այլ ոչ թե շրջանագծի կամ հնգանկյան։',
-      options: [
-        'Առանց դատարկ արանքների ծածկում է հարթությունը՝ նվազագույն մոմով',
-        'Վեցանկյունն ավելի հեշտ է գծել',
-        'Մեղուները կարող են հաշվել միայն մինչև 6-ը',
-        'Այլ պատկերներում մեղրը չորանում է'
-      ],
-      answer: 0,
-      points: 20
-    },
-    {
-      id: 4,
-      title: 'Բջիջ #4 • Մեղվաընտանիքի արագությունը',
-      text: 'Մեղուն թռչում է 24 կմ/ժ արագությամբ։ Քանի՞ կիլոմետր կանցնի նա 15 րոպեում։',
-      options: ['4 կմ', '6 կմ', '8 կմ', '12 կմ'],
-      answer: 1,
-      points: 15
-    },
-    {
-      id: 5,
-      title: 'Բջիջ #5 • Բջիջների քանակը',
-      text: 'Եթե մեղրահացի 1 շարքում կա 14 բջիջ, իսկ մյուսում՝ 2 անգամ ավելի, ընդամենը քանի՞ բջիջ կա այդ երկու շարքերում։',
-      options: ['28 բջիջ', '36 բջիջ', '42 բջիջ', '48 բջիջ'],
-      answer: 2,
-      points: 10
-    },
-    {
-      id: 6,
-      title: 'Բջիջ #6 • Մոմի տնտեսում',
-      text: 'Հավասար պարագծով երկրաչափական պատկերներից (եռանկյուն, քառակուսի, վեցանկյուն) ո՞րն ունի ամենամեծ մակերեսը։',
-      options: ['Հավասարակողմ եռանկյունը', 'Քառակուսին', 'Կանոնավոր վեցանկյունը', 'Բոլորի մակերեսը հավասար է'],
-      answer: 2,
-      points: 20
-    }
-  ];
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { score: 0, solved: [], anger: 0 };
-      const parsed = JSON.parse(raw);
-      return {
-        score: typeof parsed.score === 'number' ? parsed.score : 0,
-        solved: Array.isArray(parsed.solved) ? parsed.solved : [],
-        anger: typeof parsed.anger === 'number' ? Math.min(100, Math.max(0, parsed.anger)) : 0
-      };
-    } catch (e) {
-      return { score: 0, solved: [], anger: 0 };
-    }
-  }
-
-  let state = loadState();
-  let currentQuestionId = null;
-
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-
-  function setAnger(value) {
-    state.anger = Math.min(100, Math.max(0, value));
-    saveState();
-    renderBeeAndAnger();
-  }
-
-  function renderBeeAndAnger() {
-    const avatar = document.getElementById('beeAvatar');
-    const fill = document.getElementById('angerFill');
-    const valText = document.getElementById('angerValue');
-    const statusText = document.getElementById('beeStatusText');
-
-    fill.style.width = `${state.anger}%`;
-    valText.textContent = `${state.anger}%`;
-
-    if (state.anger >= 70) {
-      avatar.textContent = '🤬';
-      avatar.classList.add('angry');
-      statusText.textContent = 'Մեղուն շատ բարկացած է։ Մտիր խանութ՝ նեկտար կամ ծուխ գնելու համար։';
-    } else if (state.anger >= 35) {
-      avatar.textContent = '😠';
-      avatar.classList.add('angry');
-      statusText.textContent = 'Մեղուն սկսում է նյարդայնանալ․ ուշադիր պատասխանիր հարցերին։';
-    } else {
-      avatar.textContent = '🐝';
-      avatar.classList.remove('angry');
-      statusText.textContent = 'Մեղուն հանգիստ է։ Սխալ պատասխանները բարձրացնում են բարկությունը, իսկ խանութի իրերը՝ հանգստացնում։';
-    }
-  }
-
-  function render() {
-    document.getElementById('scoreBadge').textContent = `Միավորներ՝ ${state.score} • Լուծված՝ ${state.solved.length}/${QUESTIONS.length}`;
-    renderBeeAndAnger();
-
-    const grid = document.getElementById('hexGrid');
-    grid.innerHTML = '';
-
-    QUESTIONS.forEach(q => {
-      const isSolved = state.solved.includes(q.id);
-      const cell = document.createElement('div');
-      cell.className = 'hex-cell' + (isSolved ? ' solved' : '');
-      cell.innerHTML = `
-        <div class="hex-num">#${q.id}</div>
-        <div class="hex-status">${isSolved ? '✓ Լուծված' : q.points + ' միավոր'}</div>
-      `;
-      cell.addEventListener('click', () => openQuestion(q.id));
-      grid.appendChild(cell);
-    });
-  }
-
-  function openQuestion(qId) {
-    const qBox = document.getElementById('questionBox');
-    const qTitle = document.getElementById('qTitle');
-    const qText = document.getElementById('qText');
-    const optionsGrid = document.getElementById('optionsGrid');
-    const feedbackMsg = document.getElementById('feedbackMsg');
-
-    const question = QUESTIONS.find(q => q.id === qId);
-    if (!question) return;
-
-    currentQuestionId = qId;
-    qBox.classList.add('visible');
-    qTitle.textContent = question.title;
-    qText.textContent = question.text;
-    optionsGrid.innerHTML = '';
-    feedbackMsg.textContent = '';
-
-    if (state.solved.includes(qId)) {
-      feedbackMsg.style.color = '#86efac';
-      feedbackMsg.textContent = 'Այս բջիջն արդեն լուծված է։';
-    }
-
-    question.options.forEach((opt, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'option-btn';
-      btn.textContent = opt;
-      btn.addEventListener('click', () => handleAnswer(question, idx));
-      optionsGrid.appendChild(btn);
-    });
-  }
-
-  function handleAnswer(question, selectedIndex) {
-    const feedbackMsg = document.getElementById('feedbackMsg');
-
-    if (selectedIndex === question.answer) {
-      if (!state.solved.includes(question.id)) {
-        state.solved.push(question.id);
-        state.score += question.points;
-        setAnger(state.anger - 10);
-        saveState();
-        render();
-        feedbackMsg.style.color = '#4ade80';
-        feedbackMsg.textContent = `Ճիշտ է։ +${question.points} միավոր։`;
-      } else {
-        feedbackMsg.style.color = '#86efac';
-        feedbackMsg.textContent = 'Ճիշտ պատասխան է (միավորներն արդեն հաշվարկված են)։';
-      }
-    } else {
-      setAnger(state.anger + 25);
-      feedbackMsg.style.color = '#f87171';
-      feedbackMsg.textContent = 'Սխալ պատասխան է․ մեղվի բարկությունը բարձրացավ (+25%)։';
-    }
-  }
-
-  const shopPanel = document.getElementById('shopPanel');
-  const shopMsg = document.getElementById('shopMsg');
-
-  document.getElementById('toggleShopBtn').addEventListener('click', () => {
-    shopPanel.classList.toggle('visible');
-    shopMsg.textContent = '';
-  });
-
-  document.getElementById('closeShopBtn').addEventListener('click', () => {
-    shopPanel.classList.remove('visible');
-  });
-
-  document.getElementById('buyNectarBtn').addEventListener('click', () => {
-    if (state.score < 10) {
-      shopMsg.style.color = '#f87171';
-      shopMsg.textContent = 'Բավարար միավորներ չկան (պահանջվում է 10 միավոր)։';
-      return;
-    }
-    state.score -= 10;
-    setAnger(state.anger - 30);
-    render();
-    shopMsg.style.color = '#4ade80';
-    shopMsg.textContent = 'Գնվեց Թարմ Նեկտար․ մեղվի բարկությունը նվազեց 30%-ով։';
-  });
-
-  document.getElementById('buySmokeBtn').addEventListener('click', () => {
-    if (state.score < 20) {
-      shopMsg.style.color = '#f87171';
-      shopMsg.textContent = 'Բավարար միավորներ չկան (պահանջվում է 20 միավոր)։';
-      return;
-    }
-    state.score -= 20;
-    setAnger(0);
-    render();
-    shopMsg.style.color = '#4ade80';
-    shopMsg.textContent = 'Կիրառվեց Ծխահարման Ծուխ․ մեղուն լիովին հանգստացավ (0%)։';
-  });
-
-  document.getElementById('buyHintBtn').addEventListener('click', () => {
-    if (!currentQuestionId) {
-      shopMsg.style.color = '#f87171';
-      shopMsg.textContent = 'Նախ բացիր որևէ բջիջ՝ այն լուծելու համար։';
-      return;
-    }
-    const q = QUESTIONS.find(item => item.id === currentQuestionId);
-    if (!q) return;
-    if (state.solved.includes(q.id)) {
-      shopMsg.style.color = '#86efac';
-      shopMsg.textContent = 'Այս բջիջն արդեն լուծված է։';
-      return;
-    }
-    if (state.score < 25) {
-      shopMsg.style.color = '#f87171';
-      shopMsg.textContent = 'Բավարար միավորներ չկան (պահանջվում է 25 միավոր)։';
-      return;
-    }
-    state.score -= 25;
-    state.solved.push(q.id);
-    saveState();
-    render();
-    openQuestion(q.id);
-    shopMsg.style.color = '#4ade80';
-    shopMsg.textContent = `Բջիջ #${q.id}-ը լուծվեց խանութի օգնությամբ։`;
-  });
-
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    state = { score: 0, solved: [], anger: 0 };
-    currentQuestionId = null;
-    document.getElementById('questionBox').classList.remove('visible');
-    shopMsg.textContent = '';
-    saveState();
-    render();
-  });
-
-  render();
-</script>
-</body>
-</html>
+      <div class="muted-note" id="beeStatusText" style="max-width: 580px;">
+        Մեղուն հանգիստ է։ Սխալ պատասխանները բարձ
