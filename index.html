@@ -14,7 +14,6 @@
     --amber: #d97706;
     --text-main: #fdf6e7;
     --text-muted: #c7b293;
-    --danger: #ef4444;
     --success: #22c55e;
     --border-gold: rgba(245, 183, 39, 0.35);
   }
@@ -37,7 +36,7 @@
 
   .app-container {
     width: 100%;
-    max-width: 1120px;
+    max-width: 960px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -71,38 +70,25 @@
   .stats-pill {
     background: rgba(245, 183, 39, 0.14);
     border: 1px solid var(--border-gold);
-    padding: 8px 14px;
+    padding: 8px 16px;
     border-radius: 999px;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     color: var(--gold-light);
-    font-weight: 600;
-  }
-
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-
-  @media (max-width: 860px) {
-    .main-grid {
-      grid-template-columns: 1fr;
-    }
+    font-weight: 700;
   }
 
   .card {
     background: var(--bg-card);
     border: 1px solid var(--border-gold);
     border-radius: 14px;
-    padding: 18px;
+    padding: 20px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
   .section-heading {
     font-size: clamp(1.05rem, 1.45vw, 1.3rem);
     font-weight: 800;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     color: #ffdf5d;
     display: flex;
     align-items: center;
@@ -111,30 +97,9 @@
   }
 
   .muted-note {
-    font-size: clamp(0.8rem, 0.98vw, 0.92rem);
+    font-size: clamp(0.84rem, 0.98vw, 0.95rem);
     color: var(--text-muted);
     line-height: 1.45;
-  }
-
-  .add-player-form {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .add-player-form input {
-    flex: 1;
-    background: #181008;
-    border: 1px solid var(--border-gold);
-    border-radius: 8px;
-    padding: 10px 12px;
-    color: var(--text-main);
-    font-size: 0.95rem;
-    outline: none;
-  }
-
-  .add-player-form input:focus {
-    border-color: var(--gold-light);
   }
 
   button {
@@ -149,96 +114,16 @@
     transform: scale(0.97);
   }
 
-  .btn-gold {
-    background: linear-gradient(135deg, var(--gold), var(--amber));
-    color: #1a1004;
-    padding: 10px 14px;
-    font-size: 0.92rem;
-  }
-
-  .btn-gold:hover {
-    opacity: 0.92;
-  }
-
   .btn-outline {
     background: transparent;
     border: 1px solid var(--border-gold);
     color: var(--gold-light);
-    padding: 7px 11px;
-    font-size: 0.82rem;
+    padding: 7px 12px;
+    font-size: 0.84rem;
   }
 
   .btn-outline:hover {
     background: rgba(245, 183, 39, 0.12);
-  }
-
-  .btn-danger {
-    background: rgba(239, 68, 68, 0.16);
-    border: 1px solid rgba(239, 68, 68, 0.45);
-    color: #fca5a5;
-    padding: 5px 9px;
-    font-size: 0.8rem;
-  }
-
-  .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.3);
-    color: #fff;
-  }
-
-  .players-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 410px;
-    overflow-y: auto;
-    padding-right: 2px;
-  }
-
-  .player-item {
-    background: var(--bg-panel);
-    border: 1px solid rgba(245, 183, 39, 0.2);
-    border-radius: 10px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .player-item.active {
-    border-color: var(--gold-light);
-    background: rgba(245, 183, 39, 0.16);
-  }
-
-  .player-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-    cursor: pointer;
-  }
-
-  .player-name {
-    font-weight: 700;
-    font-size: 0.96rem;
-    color: var(--text-main);
-  }
-
-  .player-score {
-    font-size: 0.82rem;
-    color: var(--gold-light);
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 24px 14px;
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px dashed var(--border-gold);
-    border-radius: 10px;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.5;
   }
 
   .bee-stage {
@@ -246,26 +131,26 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 210px;
+    min-height: 170px;
     background: radial-gradient(circle at center, rgba(255, 202, 24, 0.18), rgba(0, 0, 0, 0.45));
     border: 2px solid rgba(245, 183, 39, 0.45);
     border-radius: 12px;
     padding: 18px;
     text-align: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .hex-grid {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
-    margin-top: 16px;
+    gap: 14px;
+    margin-top: 18px;
   }
 
   .hex-cell {
-    width: 112px;
-    height: 118px;
+    width: 118px;
+    height: 124px;
     background: linear-gradient(145deg, #3b2612, #231609);
     border: 2px solid var(--gold);
     clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
@@ -290,19 +175,19 @@
   }
 
   .hex-num {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: var(--gold-light);
   }
 
   .hex-status {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--text-muted);
     margin-top: 4px;
   }
 
   .question-box {
-    margin-top: 18px;
+    margin-top: 20px;
     background: var(--bg-panel);
     border: 1px solid var(--border-gold);
     border-radius: 12px;
@@ -329,7 +214,7 @@
 
   .options-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 10px;
   }
 
@@ -337,9 +222,9 @@
     background: #1a1108;
     border: 1px solid var(--border-gold);
     color: var(--text-main);
-    padding: 11px 14px;
+    padding: 12px 14px;
     text-align: left;
-    font-size: 0.94rem;
+    font-size: 0.95rem;
   }
 
   .option-btn:hover {
@@ -352,15 +237,6 @@
     font-weight: 700;
     font-size: 0.95rem;
   }
-
-  .footer-actions {
-    margin-top: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
 </style>
 </head>
 <body>
@@ -371,58 +247,35 @@
       <h1>🐝 Մեղվափեթակի Գաղտնիքները</h1>
       <p>Մաթեմատիկական և տրամաբանական մարտահրավեր մեղրահացի բջիջներում</p>
     </div>
-    <div class="stats-pill" id="activePlayerBadge">Ընտրված խաղացող՝ չկա</div>
+    <div class="stats-pill" id="scoreBadge">Միավորներ՝ 0 • Լուծված՝ 0/6</div>
   </header>
 
-  <div class="main-grid">
-    <!-- Խաղացողների կառավարման վահանակ -->
-    <aside class="card">
-      <div class="section-heading">
-        <span>Խաղացողներ</span>
-        <span id="playerCount" class="muted-note">0</span>
+  <main class="card">
+    <div class="section-heading">
+      <span>Մեղրահացի Բջիջներ</span>
+      <button type="button" class="btn-outline" id="resetBtn">Նորից սկսել</button>
+    </div>
+
+    <div class="bee-stage">
+      <div style="font-size: 2.4rem;">🍯</div>
+      <div class="muted-note" style="max-width: 540px;">
+        Ընտրիր մեղրահացի որևէ բջիջ՝ հարցին պատասխանելու և միավորներ հավաքելու համար։
       </div>
+    </div>
 
-      <form class="add-player-form" id="addPlayerForm">
-        <input type="text" id="playerNameInput" placeholder="Նոր խաղացողի անուն..." maxlength="24" required>
-        <button type="submit" class="btn-gold">+ Ավելացնել</button>
-      </form>
+    <div class="hex-grid" id="hexGrid"></div>
 
-      <div id="playersList" class="players-list"></div>
-
-      <div class="footer-actions" id="playersFooter" style="display: none;">
-        <span class="muted-note">Սեղմիր անվան վրա՝ ընտրելու համար</span>
-        <button type="button" class="btn-danger" id="clearAllBtn">Ջնջել բոլորին</button>
-      </div>
-    </aside>
-
-    <!-- Խաղային դաշտ -->
-    <main class="card">
-      <div class="section-heading">
-        <span>Մեղրահացի Բջիջներ</span>
-        <button type="button" class="btn-outline" id="resetCellsBtn">Նորից սկսել փուլը</button>
-      </div>
-
-      <div class="bee-stage" id="stageHeader">
-        <div style="font-size: 2.4rem;">🍯</div>
-        <div id="stagePrompt" class="muted-note" style="max-width: 520px;">
-          Սկսելու համար ձախ կողմում ավելացրու խաղացողի անուն և ընտրիր որևէ մեղրահացի բջիջ։
-        </div>
-      </div>
-
-      <div class="hex-grid" id="hexGrid"></div>
-
-      <div class="question-box" id="questionBox">
-        <div class="q-title" id="qTitle">Բջիջ #1</div>
-        <div class="q-text" id="qText"></div>
-        <div class="options-grid" id="optionsGrid"></div>
-        <div class="feedback-msg" id="feedbackMsg"></div>
-      </div>
-    </main>
-  </div>
+    <div class="question-box" id="questionBox">
+      <div class="q-title" id="qTitle">Բջիջ #1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback-msg" id="feedbackMsg"></div>
+    </div>
+  </main>
 </div>
 
 <script>
-  const STORAGE_KEY = 'meghvapetak_players_v2';
+  const STORAGE_KEY = 'meghvapetak_solo_v1';
 
   const QUESTIONS = [
     {
@@ -480,136 +333,34 @@
     }
   ];
 
-  // Առաջին մուտքի ժամանակ միշտ դատարկ զանգված, եթե localStorage-ում դեռ պահպանված տվյալ չկա
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return { players: [], activePlayerId: null };
-      }
+      if (!raw) return { score: 0, solved: [] };
       const parsed = JSON.parse(raw);
       return {
-        players: Array.isArray(parsed.players) ? parsed.players : [],
-        activePlayerId: parsed.activePlayerId || null
+        score: typeof parsed.score === 'number' ? parsed.score : 0,
+        solved: Array.isArray(parsed.solved) ? parsed.solved : []
       };
     } catch (e) {
-      return { players: [], activePlayerId: null };
+      return { score: 0, solved: [] };
     }
   }
 
   let state = loadState();
-  let currentQuestionId = null;
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  function getActivePlayer() {
-    return state.players.find(p => p.id === state.activePlayerId) || null;
-  }
+  function render() {
+    document.getElementById('scoreBadge').textContent = `Միավորներ՝ ${state.score} • Լուծված՝ ${state.solved.length}/${QUESTIONS.length}`;
 
-  function renderPlayers() {
-    const listEl = document.getElementById('playersList');
-    const countEl = document.getElementById('playerCount');
-    const badgeEl = document.getElementById('activePlayerBadge');
-    const footerEl = document.getElementById('playersFooter');
-    const promptEl = document.getElementById('stagePrompt');
-
-    countEl.textContent = `${state.players.length} խաղացող`;
-    listEl.innerHTML = '';
-
-    if (state.players.length === 0) {
-      footerEl.style.display = 'none';
-      badgeEl.textContent = 'Ընտրված խաղացող՝ չկա';
-      promptEl.textContent = 'Այս պահին խաղացողներ չկան։ Ավելացրու նոր խաղացող ձախ վահանակից՝ խաղը սկսելու համար։';
-      listEl.innerHTML = `
-        <div class="empty-state">
-          Ցանկը դատարկ է։<br>
-          Գրիր խաղացողի անունը վերևի դաշտում և սեղմիր <b>«+ Ավելացնել»</b>։
-        </div>
-      `;
-      return;
-    }
-
-    footerEl.style.display = 'flex';
-    const activePlayer = getActivePlayer();
-
-    if (activePlayer) {
-      badgeEl.textContent = `Խաղում է՝ ${activePlayer.name} (${activePlayer.score} միավոր)`;
-      promptEl.textContent = `${activePlayer.name}, ընտրիր մեղրահացի որևէ բջիջ՝ հարցին պատասխանելու և միավորներ հավաքելու համար։`;
-    } else {
-      badgeEl.textContent = 'Ընտրված խաղացող՝ չկա';
-      promptEl.textContent = 'Սեղմիր ցանկից որևէ խաղացողի անվան վրա՝ նրան ընտրելու համար։';
-    }
-
-    state.players.forEach(player => {
-      const item = document.createElement('div');
-      item.className = 'player-item' + (player.id === state.activePlayerId ? ' active' : '');
-
-      const info = document.createElement('div');
-      info.className = 'player-info';
-      info.innerHTML = `
-        <span class="player-name">${escapeHtml(player.name)}</span>
-        <span class="player-score">Միավորներ՝ ${player.score} • Լուծված՝ ${player.solved.length}/${QUESTIONS.length}</span>
-      `;
-      info.addEventListener('click', () => {
-        state.activePlayerId = player.id;
-        saveState();
-        renderAll();
-      });
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-danger';
-      delBtn.textContent = 'Ջնջել';
-      delBtn.title = 'Ջնջել խաղացողին';
-      delBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        deletePlayer(player.id);
-      });
-
-      item.appendChild(info);
-      item.appendChild(delBtn);
-      listEl.appendChild(item);
-    });
-  }
-
-  function addPlayer(name) {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-
-    const newPlayer = {
-      id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
-      name: trimmed,
-      score: 0,
-      solved: []
-    };
-
-    state.players.push(newPlayer);
-    state.activePlayerId = newPlayer.id;
-    saveState();
-    renderAll();
-  }
-
-  function deletePlayer(id) {
-    state.players = state.players.filter(p => p.id !== id);
-    if (state.activePlayerId === id) {
-      state.activePlayerId = state.players.length > 0 ? state.players[0].id : null;
-    }
-    if (!state.activePlayerId) {
-      document.getElementById('questionBox').classList.remove('visible');
-    }
-    saveState();
-    renderAll();
-  }
-
-  function renderHexGrid() {
     const grid = document.getElementById('hexGrid');
     grid.innerHTML = '';
-    const activePlayer = getActivePlayer();
 
     QUESTIONS.forEach(q => {
-      const isSolved = activePlayer ? activePlayer.solved.includes(q.id) : false;
+      const isSolved = state.solved.includes(q.id);
       const cell = document.createElement('div');
       cell.className = 'hex-cell' + (isSolved ? ' solved' : '');
       cell.innerHTML = `
@@ -622,32 +373,24 @@
   }
 
   function openQuestion(qId) {
-    const activePlayer = getActivePlayer();
     const qBox = document.getElementById('questionBox');
     const qTitle = document.getElementById('qTitle');
     const qText = document.getElementById('qText');
     const optionsGrid = document.getElementById('optionsGrid');
     const feedbackMsg = document.getElementById('feedbackMsg');
 
-    if (!activePlayer) {
-      alert('Նախ ավելացրու և ընտրիր խաղացող ձախ վահանակից։');
-      return;
-    }
-
     const question = QUESTIONS.find(q => q.id === qId);
     if (!question) return;
 
-    currentQuestionId = qId;
     qBox.classList.add('visible');
     qTitle.textContent = question.title;
     qText.textContent = question.text;
     optionsGrid.innerHTML = '';
     feedbackMsg.textContent = '';
 
-    const alreadySolved = activePlayer.solved.includes(qId);
-    if (alreadySolved) {
+    if (state.solved.includes(qId)) {
       feedbackMsg.style.color = '#86efac';
-      feedbackMsg.textContent = 'Այս բջիջն արդեն լուծված է այս խաղացողի կողմից։';
+      feedbackMsg.textContent = 'Այս բջիջն արդեն լուծված է։';
     }
 
     question.options.forEach((opt, idx) => {
@@ -661,18 +404,16 @@
   }
 
   function handleAnswer(question, selectedIndex) {
-    const activePlayer = getActivePlayer();
     const feedbackMsg = document.getElementById('feedbackMsg');
-    if (!activePlayer) return;
 
     if (selectedIndex === question.answer) {
-      if (!activePlayer.solved.includes(question.id)) {
-        activePlayer.solved.push(question.id);
-        activePlayer.score += question.points;
+      if (!state.solved.includes(question.id)) {
+        state.solved.push(question.id);
+        state.score += question.points;
         saveState();
-        renderAll();
+        render();
         feedbackMsg.style.color = '#4ade80';
-        feedbackMsg.textContent = `Ճիշտ է։ +${question.points} միավոր ավելացվեց ${activePlayer.name}-ին։`;
+        feedbackMsg.textContent = `Ճիշտ է։ +${question.points} միավոր։`;
       } else {
         feedbackMsg.style.color = '#86efac';
         feedbackMsg.textContent = 'Ճիշտ պատասխան է (միավորներն արդեն հաշվարկված են)։';
@@ -683,52 +424,14 @@
     }
   }
 
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    }[m]));
-  }
-
-  document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('playerNameInput');
-    addPlayer(input.value);
-    input.value = '';
-    input.focus();
-  });
-
-  document.getElementById('clearAllBtn').addEventListener('click', () => {
-    if (confirm('Ջնջե՞լ բոլոր խաղացողներին և նրանց միավորները։')) {
-      state = { players: [], activePlayerId: null };
-      document.getElementById('questionBox').classList.remove('visible');
-      saveState();
-      renderAll();
-    }
-  });
-
-  document.getElementById('resetCellsBtn').addEventListener('click', () => {
-    const activePlayer = getActivePlayer();
-    if (!activePlayer) {
-      alert('Ընտրված խաղացող չկա։');
-      return;
-    }
-    activePlayer.solved = [];
-    activePlayer.score = 0;
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state = { score: 0, solved: [] };
     document.getElementById('questionBox').classList.remove('visible');
     saveState();
-    renderAll();
+    render();
   });
 
-  function renderAll() {
-    renderPlayers();
-    renderHexGrid();
-  }
-
-  renderAll();
+  render();
 </script>
 </body>
 </html>
